@@ -26,7 +26,8 @@ def test_command_encode_with_append():
     with open(output_file, 'wb') as outs:
         outs.write(b'IOBI01 SBBR 011100\r\r\n')
     ns = NS(
-        {'filename': input_file, 'output_filename': output_file, 'append': True, 'json': True, ', attributed': False})
+        {'filename': input_file, 'output_filename': output_file, 'append': True, 'json': True, ', attributed': False,
+         'bitops_impl': 'bitstring'})
 
     command_encode(ns)
     with open(output_file, 'rb') as ins:
@@ -41,7 +42,7 @@ def test_command_encode_with_preamble():
     output_file = os.path.join(output_dir, 'out.bufr')
     ns = NS(
         {'filename': input_file, 'output_filename': output_file, 'append': False, 'json': True, ', attributed': False,
-         'preamble': 'IOBI01 SBBR 011100\r\r\n'})
+         'preamble': 'IOBI01 SBBR 011100\r\r\n', 'bitops_impl': 'bitstring'})
 
     command_encode(ns)
     with open(output_file, 'rb') as ins:

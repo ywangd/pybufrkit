@@ -13,7 +13,7 @@ import sys
 # noinspection PyUnresolvedReferences
 from six.moves import range
 
-from pybufrkit.bitops import get_bit_reader
+from pybufrkit.bitops import BITOPS_IMPL_BITSTRING, get_bit_reader
 from pybufrkit.bufr import BufrMessage
 from pybufrkit.coder import Coder, CoderState
 from pybufrkit.constants import (BITPOS_START,
@@ -62,7 +62,8 @@ class Decoder(Coder):
                 start_signature=MESSAGE_START_SIGNATURE,
                 info_only=False,
                 ignore_value_expectation=False,
-                wire_template_data=True):
+                wire_template_data=True,
+                bitops_impl=BITOPS_IMPL_BITSTRING):
         """
         Decoding the given message string.
 
@@ -75,6 +76,7 @@ class Decoder(Coder):
         :param wire_template_data: Whether to wire the template data to construct
             a fully hierarchical structure from the flat lists. Only takes effect
             when it is NOT info_only.
+        :param bitops_impl: The implementation for reading bits, 'bitstring' or 'python'.
 
         :return: A BufrMessage object that contains the decoded information.
         """
@@ -83,7 +85,7 @@ class Decoder(Coder):
             raise PyBufrKitError('Cannot find start signature: {}'.format(start_signature))
         s = s[idx:]
 
-        bit_reader = get_bit_reader(s)
+        bit_reader = get_bit_reader(s, bitops_impl)
         bufr_message = BufrMessage(file_path)
 
         configuration_transformers = (self.section_configurer.info_configuration,) if info_only else ()

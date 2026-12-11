@@ -19,6 +19,7 @@ import logging
 import os
 import sys
 
+from pybufrkit.bitops import BITOPS_IMPL_BITSTRING, BITOPS_IMPLS
 from pybufrkit.commands import (command_compile,
                                 command_decode,
                                 command_encode,
@@ -74,6 +75,12 @@ def main():
                     default='except-encode',
                     help='The commands to allow fallback or ignore missing tables. Default is except-encode, '
                          'i.e. all commands except encode')
+
+    ap.add_argument('--bitops-impl',
+                    choices=list(BITOPS_IMPLS),
+                    default=BITOPS_IMPL_BITSTRING,
+                    help='The implementation for reading and writing bits. Default is bitstring, '
+                         'which requires the bitstring module to be installed')
 
     subparsers = ap.add_subparsers(
         dest='command',

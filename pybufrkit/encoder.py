@@ -18,7 +18,7 @@ from pybufrkit.constants import (BITPOS_START,
                                  PARAMETER_TYPE_TEMPLATE_DATA,
                                  PARAMETER_TYPE_UNEXPANDED_DESCRIPTORS)
 from pybufrkit.errors import PyBufrKitError
-from pybufrkit.bitops import get_bit_writer
+from pybufrkit.bitops import BITOPS_IMPL_BITSTRING, get_bit_writer
 from pybufrkit.bufr import BufrMessage
 from pybufrkit.templatedata import TemplateData
 from pybufrkit.descriptors import Descriptor
@@ -78,7 +78,7 @@ class Encoder(Coder):
         else:
             self.compiled_template_manager = None
 
-    def process(self, s, file_path='<string>', wire_template_data=True):
+    def process(self, s, file_path='<string>', wire_template_data=True, bitops_impl=BITOPS_IMPL_BITSTRING):
         """
         Entry point for the encoding process. The process encodes a JSON format
         message to BUFR message.
@@ -87,8 +87,9 @@ class Encoder(Coder):
         :param file_path: The file path to the JSON file.
         :param wire_template_data: Whether to wire the template data to construct
             a fully hierarchical structure from the flat lists.
+        :param bitops_impl: The implementation for writing bits, 'bitstring' or 'python'.
 
-        :return: A bitstring object of the encoded message.
+        :return: A BufrMessage object of the encoded message.
         """
 
         if isinstance(s, (six.binary_type, six.text_type)):
@@ -97,7 +98,7 @@ class Encoder(Coder):
         else:
             json_data = s
 
-        bit_writer = get_bit_writer()
+        bit_writer = get_bit_writer(bitops_impl)
         bufr_message = BufrMessage(filename=file_path)
 
         nbits_encoded = 0
