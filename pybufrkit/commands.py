@@ -65,12 +65,14 @@ def command_decode(ns):
                                                       continue_on_error=ns.continue_on_error,
                                                       file_path=filename, wire_template_data=False,
                                                       ignore_value_expectation=ns.ignore_value_expectation,
-                                                      filter_expr=ns.filter):
+                                                      filter_expr=ns.filter,
+                                                      bitops_impl=ns.bitops_impl):
                 show_message(bufr_message)
         else:
 
             bufr_message = decoder.process(s, file_path=filename, wire_template_data=False,
-                                           ignore_value_expectation=ns.ignore_value_expectation)
+                                           ignore_value_expectation=ns.ignore_value_expectation,
+                                           bitops_impl=ns.bitops_impl)
             show_message(bufr_message)
 
 
@@ -99,17 +101,20 @@ def command_info(ns):
 
         if ns.multiple_messages:
             for bufr_message in generate_bufr_message(decoder, s, continue_on_error=ns.continue_on_error,
-                                                      file_path=filename, info_only=True):
+                                                      file_path=filename, info_only=True,
+                                                      bitops_impl=ns.bitops_impl):
                 show_message_info(bufr_message)
 
         elif ns.count_only:
             count = 0
-            for _ in generate_bufr_message(decoder, s, continue_on_error=ns.continue_on_error, info_only=True):
+            for _ in generate_bufr_message(decoder, s, continue_on_error=ns.continue_on_error, info_only=True,
+                                                 bitops_impl=ns.bitops_impl):
                 count += 1
             print('{}: {}'.format(filename, count))
 
         else:
-            bufr_message = decoder.process(s, file_path=filename, info_only=True)
+            bufr_message = decoder.process(s, file_path=filename, info_only=True,
+                                           bitops_impl=ns.bitops_impl)
             show_message_info(bufr_message)
 
 
@@ -151,7 +156,7 @@ def command_encode(ns):
         ))
 
     bufr_message = encoder.process(data, '<stdin>' if ns.filename else ns.filename,
-                                   wire_template_data=False)
+                                   wire_template_data=False, bitops_impl=ns.bitops_impl)
     if ns.output_filename:
         fmode = 'ab' if ns.append else 'wb'
         with open(ns.output_filename, fmode) as outs:
@@ -176,7 +181,8 @@ def command_split(ns):
 
         for idx, bufr_message in enumerate(
                 generate_bufr_message(decoder, s, continue_on_error=ns.continue_on_error,
-                                      file_path=filename, info_only=True)):
+                                      file_path=filename, info_only=True,
+                                      bitops_impl=ns.bitops_impl)):
             new_filename = '{}.{}'.format(filename, idx)
             print(new_filename)
             with open(new_filename, 'wb') as outs:
@@ -238,7 +244,8 @@ def command_compile(ns):
                           tables_local_dir=ns.tables_local_directory,
                           fallback_or_ignore_missing_tables=(ns.fallback_or_ignore_missing_tables != 'none'))
         with open(ns.input, 'rb') as ins:
-            bufr_message = decoder.process(ins.read(), file_path=ns.input, info_only=True)
+            bufr_message = decoder.process(ins.read(), file_path=ns.input, info_only=True,
+                                           bitops_impl=ns.bitops_impl)
             template, table_group = bufr_message.build_template(ns.tables_root_directory,
                                                                 ns.tables_local_directory, normalize=1)
     else:
@@ -276,10 +283,12 @@ def command_subset(ns):
         s = ins.read()
 
     bufr_message = decoder.process(s, file_path=ns.filename, wire_template_data=False,
-                                   ignore_value_expectation=ns.ignore_value_expectation)
+                                   ignore_value_expectation=ns.ignore_value_expectation,
+                                   bitops_impl=ns.bitops_impl)
 
     data = bufr_message.subset(subset_indices)
-    nb = encoder.process(data, file_path=ns.output_filename, wire_template_data=False)
+    nb = encoder.process(data, file_path=ns.output_filename, wire_template_data=False,
+                           bitops_impl=ns.bitops_impl)
 
     with open(ns.output_filename, 'wb') as outs:
         outs.write(nb.serialized_bytes)
@@ -300,7 +309,8 @@ def command_query(ns):
             s = ins.read()
 
         if ns.query_string.strip()[0] == '%':
-            bufr_message = decoder.process(s, file_path=filename, info_only=True)
+            bufr_message = decoder.process(s, file_path=filename, info_only=True,
+                                           bitops_impl=ns.bitops_impl)
             from pybufrkit.mdquery import MetadataExprParser, MetadataQuerent
             querent = MetadataQuerent(MetadataExprParser())
             value = querent.query(bufr_message, ns.query_string)
@@ -309,7 +319,8 @@ def command_query(ns):
 
         else:
             bufr_message = decoder.process(s, file_path=filename, wire_template_data=True,
-                                           ignore_value_expectation=ns.ignore_value_expectation)
+                                           ignore_value_expectation=ns.ignore_value_expectation,
+                                           bitops_impl=ns.bitops_impl)
             from pybufrkit.dataquery import NodePathParser, DataQuerent
             querent = DataQuerent(NodePathParser())
             query_result = querent.query(bufr_message, ns.query_string)
@@ -353,7 +364,8 @@ def command_script(ns):
 
         bufr_message = decoder.process(s, file_path=filename, wire_template_data=True,
                                        ignore_value_expectation=ns.ignore_value_expectation,
-                                       info_only=script_runner.metadata_only)
+                                       info_only=script_runner.metadata_only,
+                                       bitops_impl=ns.bitops_impl)
 
         script_runner.run(bufr_message)
 
